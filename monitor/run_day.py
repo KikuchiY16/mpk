@@ -107,8 +107,17 @@ def main():
                         rows = [{"race_id": e["race_id"], "source": "youtube", "phase": e["phase"],
                                  "updated_at": now.isoformat(timespec="seconds"), **j} for j in judged]
                         print(f"{tag} youtube 窓{len(win)}件 印: { {r['horsenum']: r['flag'] for r in rows} or 'なし' }")
+                        summ = youtube_watch.summarize(win, card, len(yt.rows))
+                        print(f"{tag} youtube 要約 {summ}")
                         if not dry:
                             bbs_watch.write_sheet(pd.DataFrame(rows, columns=bbs_watch.FIELDS), [e["race_id"]], "youtube")
+                            try:  # 動作確認用の要約ログ。失敗しても本体には影響させない
+                                sheet_out.append_rows(bbs_watch.LOG_TAB, bbs_watch.LOG_FIELDS, [{
+                                    "date": e["date"], "race_id": e["race_id"], "source": "youtube_summary",
+                                    "phase": e["phase"], "horsenum": "", "n_hits": len(win), "n_red": "", "n_yellow": "",
+                                    "n_weak": "", "words": summ, "logged_at": now.isoformat(timespec="seconds")}])
+                            except Exception as ex:  # noqa: BLE001
+                                print(f"{tag} youtube 要約ログ追記失敗: {type(ex).__name__}")
                     except Exception as ex:  # noqa: BLE001
                         print(f"{tag} youtube 例外: {type(ex).__name__}: {str(ex)[:120]}")
             time.sleep(15)
