@@ -6,6 +6,12 @@ name: vote
 # まず手動で dry_run を流して、Actionsのランナーから即PATにログインできるかを確認すること。
 on:
   schedule:
+    - cron: "7 23 * * *"
+    - cron: "22 23 * * *"
+    - cron: "42 23 * * *"
+    - cron: "2 0 * * *"
+    - cron: "22 0 * * *"
+    - cron: "42 0 * * *"
     - cron: "30 23 * * *"
     - cron: "50 23 * * *"
     - cron: "10 0 * * *"
