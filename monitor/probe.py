@@ -53,6 +53,14 @@ def main():
             body = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))[:300]
             out.append(f"{name}: HTTP {r.status_code} len={len(r.text)} server={r.headers.get('server')} "
                        f"via={r.headers.get('via')} body='{body}'")
+        d = bbs_watch.make_driver()  # Seleniumで開いた時の中身(短い応答のときだけ全文)
+        try:
+            d.get(bbs_watch.HORSE_BOARD_URL.format(horse_id=nk_horse))
+            html = d.page_source
+            out.append(f"Selenium: len={len(html)} url={d.current_url} title={d.title!r} "
+                       f"body={re.sub(chr(10), ' ', html[:900]) if len(html) < 3000 else '(長いので省略)'}")
+        finally:
+            d.quit()
         return " || ".join(out)
     check("Netkeiba ブロック診断", diag)
 
