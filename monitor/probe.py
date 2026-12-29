@@ -75,6 +75,13 @@ def main():
                 f"bbs系script={scripts[:6]} bbs系URL断片={api}")
     check("Netkeiba requests版の構造", diag2)
 
+    def diag3():  # 生HTMLからbbs関連のURL断片とscriptのURLを拾う
+        t = requests.get(bbs_watch.HORSE_BOARD_URL.format(horse_id=nk_horse), headers=H, timeout=20).text
+        frag = sorted(set(re.findall(r"[\w./:?=&%-]{0,40}bbs[\w./:?=&%-]{0,60}", t)))[:25]
+        srcs = re.findall(r"<script[^>]+src=[\"']([^\"']+)", t)[:20]
+        return f"bbs断片={frag} || script={srcs}"
+    check("Netkeiba 生HTMLのbbs手がかり", diag3)
+
     def yt():
         n = 0
         for _ in yt_chat.LiveChat(video).messages():
