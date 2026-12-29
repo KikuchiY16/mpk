@@ -45,6 +45,17 @@ def main():
         return f"馬掲示板 {len(bbs_watch.parse_comments(h1))}件 / レース掲示板 {len(bbs_watch.parse_comments(h2))}件"
     ok.append(check("Netkeiba 掲示板(Selenium)", board))
 
+    def diag():  # ブロック診断: 短い応答の中身(公開の案内ページ)を先頭だけ出す
+        out = []
+        for name, url in (("馬掲示板", bbs_watch.HORSE_BOARD_URL.format(horse_id=nk_horse)),
+                          ("出馬表", bbs_watch.SHUTUBA_URL.format(host="race", race_id=nk_race))):
+            r = requests.get(url, headers=H, timeout=20)
+            body = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", r.text))[:300]
+            out.append(f"{name}: HTTP {r.status_code} len={len(r.text)} server={r.headers.get('server')} "
+                       f"via={r.headers.get('via')} body='{body}'")
+        return " || ".join(out)
+    check("Netkeiba ブロック診断", diag)
+
     def yt():
         n = 0
         for _ in yt_chat.LiveChat(video).messages():
