@@ -64,6 +64,17 @@ def main():
         return " || ".join(out)
     check("Netkeiba ブロック診断", diag)
 
+    def diag2():  # requestsで取れるHTMLにコメントが入っているか / コメントAPIの手がかり
+        t = requests.get(bbs_watch.HORSE_BOARD_URL.format(horse_id=nk_horse), headers=H, timeout=20).text
+        soup = bbs_watch.bs4.BeautifulSoup(t, "html.parser")
+        box = soup.find(id="Comment_List")
+        txt = " ".join(box.stripped_strings)[:200] if box else None
+        scripts = [x.get("src") for x in soup.find_all("script") if x.get("src") and "bbs" in x.get("src")]
+        api = sorted(set(re.findall(r"[\w./:-]*bbs[\w./:?=&-]*", " ".join(x.get_text() for x in soup.find_all("script")))))[:15]
+        return (f"Comment_List={'あり' if box else 'なし'} 中身={txt!r} 件数表記={len(re.findall(r'\[\d+\]', t))} "
+                f"bbs系script={scripts[:6]} bbs系URL断片={api}")
+    check("Netkeiba requests版の構造", diag2)
+
     def yt():
         n = 0
         for _ in yt_chat.LiveChat(video).messages():
